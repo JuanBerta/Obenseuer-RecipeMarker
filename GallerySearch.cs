@@ -25,6 +25,9 @@ namespace ObenseuerRecipeMarker
         private string text = "";
         private GUIStyle field, placeholder, clear;
         private bool wasVisible, rectWarned;
+        private float lastSeen = -10f;
+        private const float HideGrace = 0.5f;
+        internal static bool Shown;
 
         internal static void Init(GameObject host, Harmony harmony)
         {
@@ -134,14 +137,19 @@ namespace ObenseuerRecipeMarker
 
         private void Update()
         {
-            bool visible = PanelVisible;
+            // The list flickers hidden/shown for a frame or two while the game rebuilds it (e.g. while hovering
+            // plantable items). Hold the "shown" state for a short grace period so the filter isn't wiped on every flicker.
+            bool raw = PanelVisible;
+            if (raw) lastSeen = Time.unscaledTime;
+            bool visible = raw || (wasVisible && Time.unscaledTime - lastSeen < HideGrace);
             if (visible != wasVisible) Plugin.LogInfo("[RecipeMarker] Gallery search " + (visible ? "shown" : "hidden") + ".");
             if (!visible && wasVisible)
             {
-                // Panel closed: start fresh next time.
+                // Panel closed for real: start fresh next time.
                 text = ""; Filter = ""; Typing = false; applied = "";
             }
             wasVisible = visible;
+            Shown = visible;
             if (!visible) Typing = false;
         }
 
@@ -182,7 +190,7 @@ namespace ObenseuerRecipeMarker
 
         private void OnGUI()
         {
-            if (!PanelVisible) return;
+            if (!Shown) return;
             Styles();
             Rect panel;
             try { panel = PanelRect(); }
