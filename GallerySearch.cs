@@ -248,7 +248,7 @@ namespace ObenseuerRecipeMarker
 
         private static bool BoolPrefix(ref bool __result)
         {
-            if (!GallerySearch.Typing) return true;
+            if (!GallerySearch.Typing && !RecipeListSearch.Typing) return true;
             __result = false;
             return false;
         }

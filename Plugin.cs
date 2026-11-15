@@ -18,7 +18,7 @@ namespace ObenseuerRecipeMarker;
 /// Marked recipes persist and their input items are highlighted in the
 /// inventory (reusing the vanilla "marked" gold frame on ItemData).
 /// </summary>
-[BepInPlugin("com.beinded.obenseuer.recipemarker", "Obenseuer Recipe Marker", "0.3.1")]
+[BepInPlugin("com.beinded.obenseuer.recipemarker", "Obenseuer Recipe Marker", "0.3.3")]
 public class Plugin : BaseUnityPlugin
 {
     public const string HarmonyId = "com.beinded.obenseuer.recipemarker";
@@ -113,6 +113,7 @@ public class Plugin : BaseUnityPlugin
 
             // Search box over the main-menu items gallery (filters every section by name).
             GallerySearch.Init(gameObject, _harmony);
+            RecipeListSearch.Init(gameObject, _harmony);
 
             Logger.LogInfo($"[RecipeMarker] Harmony patches applied ({HarmonyId}).");
             Logger.LogInfo($"[RecipeMarker] Loaded {RecipeMarkerManager.MarkedRecipeIds.Count} marked recipe(s), {RecipeMarkerManager.MarkedBlueprintIds.Count} marked blueprint(s).");
