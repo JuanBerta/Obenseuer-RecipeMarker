@@ -1,8 +1,14 @@
 === FILE DESCRIPTIONS ===
-Obenseuer-RecipeMarker-BepInEx6-v0.3.3.rar : Recipe Marker 0.3.3 for BepInEx 6. Extract into the Obenseuer folder (replaces the old DLL).
+Obenseuer-RecipeMarker-BepInEx6-v0.3.6.rar : Recipe Marker 0.3.6 for BepInEx 6. Extract into the Obenseuer folder (replaces the old DLL).
 Obenseuer-RecipeMarker-BepInEx5-v0.3.0.rar : Recipe Marker 0.3.0 for BepInEx 5. Extract into the Obenseuer folder (replaces the old DLL).
 
 === CHANGELOG (Nexus "Changelogs" tab) ===
+0.3.6
+- Fixed: the search box at crafting stations is hidden while an item tooltip is over it, so tooltips are no longer cut off by the box. It also does less work on each repaint.
+0.3.5
+- With Diegetic UI installed, the recipe search boxes (at stations and on the Inventory tab) use its grey paper look (ink rules, dark text, amber when typing). Without it nothing changes.
+- Fixed: the Inventory tab's search box now disappears at once when the inventory or the menu closes, and no longer keeps the keyboard.
+- The search box sits a little lower, so it no longer covers the station's black slot.
 0.3.3
 - Fixed: the search box above the recipe list at crafting stations jumped around while the list was scrolled. It now stays in place.
 0.3.2

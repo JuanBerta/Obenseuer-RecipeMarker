@@ -26,7 +26,8 @@ namespace ObenseuerRecipeMarker
         private GUIStyle field, placeholder, clear;
         private bool wasVisible, rectWarned;
         private float lastSeen = -10f;
-        private const float HideGrace = 0.5f;
+        private const float HideGrace = 0.2f;
+        private bool needUnfocus;
         internal static bool Shown;
 
         internal static void Init(GameObject host, Harmony harmony)
@@ -141,12 +142,13 @@ namespace ObenseuerRecipeMarker
             // plantable items). Hold the "shown" state for a short grace period so the filter isn't wiped on every flicker.
             bool raw = PanelVisible;
             if (raw) lastSeen = Time.unscaledTime;
-            bool visible = raw || (wasVisible && Time.unscaledTime - lastSeen < HideGrace);
+            // Menu closed (the cursor is gone): hide at once; only a short flicker of the list is forgiven.
+            bool visible = raw || (wasVisible && Cursor.visible && Time.unscaledTime - lastSeen < HideGrace);
             if (visible != wasVisible) Plugin.LogInfo("[RecipeMarker] Gallery search " + (visible ? "shown" : "hidden") + ".");
             if (!visible && wasVisible)
             {
                 // Panel closed for real: start fresh next time.
-                text = ""; Filter = ""; Typing = false; applied = "";
+                text = ""; Filter = ""; Typing = false; applied = ""; needUnfocus = true;
             }
             wasVisible = visible;
             Shown = visible;
@@ -165,17 +167,27 @@ namespace ObenseuerRecipeMarker
             return new Rect(Mathf.Min(a.x, b.x), Screen.height - Mathf.Max(a.y, b.y), Mathf.Abs(b.x - a.x), Mathf.Abs(b.y - a.y));
         }
 
-        private static Texture2D Tex(Color fill, Color edge)
+        private static Texture2D Tex(Color fill, Color edge, int rule = 1)
         {
             var t = new Texture2D(8, 8) { hideFlags = HideFlags.HideAndDontSave };
-            for (int y = 0; y < 8; y++) for (int x = 0; x < 8; x++) t.SetPixel(x, y, x == 0 || y == 0 || x == 7 || y == 7 ? edge : fill);
+            for (int y = 0; y < 8; y++) for (int x = 0; x < 8; x++) t.SetPixel(x, y, x < rule || y < rule || x >= 8 - rule || y >= 8 - rule ? edge : fill);
             t.Apply();
             return t;
         }
 
+        private bool paperBuilt;
+
+        // Diegetic UI asks for its paper look through a shared flag (no dependency either way).
+        private static bool PaperLook
+        {
+            get { object f = AppDomain.CurrentDomain.GetData("Obenseuer.DiegeticTheme.RecipeMarker"); return f is bool && (bool)f; }
+        }
+
         private void Styles()
         {
-            if (field != null && field.normal.background != null) return;
+            bool paper = PaperLook;
+            if (field != null && field.normal.background != null && paper == paperBuilt) return;
+            paperBuilt = paper;
             field = new GUIStyle(GUI.skin.textField) { fontSize = 15, padding = new RectOffset(10, 30, 6, 6), border = new RectOffset(2, 2, 2, 2) };
             field.normal.background = field.hover.background = Tex(new Color(0.1f, 0.09f, 0.08f, 0.92f), new Color(0.55f, 0.42f, 0.17f));
             field.focused.background = Tex(new Color(0.13f, 0.11f, 0.09f, 0.96f), new Color(0.95f, 0.75f, 0.35f));
@@ -186,11 +198,24 @@ namespace ObenseuerRecipeMarker
             placeholder.fontStyle = FontStyle.Italic;
             clear = new GUIStyle(GUI.skin.label) { fontSize = 15, fontStyle = FontStyle.Bold, alignment = TextAnchor.MiddleCenter };
             clear.normal.textColor = clear.hover.textColor = new Color(0.79f, 0.6f, 0.23f);
+            if (paper)
+            {
+                // drawing-sheet grey slip ruled in ink, like Diegetic UI
+                field.normal.background = field.hover.background = Tex(new Color32(206, 204, 196, 255), new Color32(69, 68, 63, 255), 2);
+                field.focused.background = Tex(new Color32(218, 216, 209, 255), new Color32(140, 94, 20, 255), 2);
+                field.normal.textColor = field.hover.textColor = field.focused.textColor = new Color32(22, 22, 20, 255);
+                placeholder.normal.textColor = new Color32(84, 83, 78, 255);
+                clear.normal.textColor = clear.hover.textColor = new Color32(129, 28, 28, 255);
+            }
         }
 
         private void OnGUI()
         {
-            if (!Shown) return;
+            if (!Shown)
+            {
+                if (needUnfocus) { needUnfocus = false; if (GUI.GetNameOfFocusedControl() == ControlName) GUI.FocusControl(null); }
+                return;
+            }
             Styles();
             Rect panel;
             try { panel = PanelRect(); }
