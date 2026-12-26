@@ -26,6 +26,7 @@ public class RecipeMarkerStar : MonoBehaviour, IPointerClickHandler
     private static Sprite _starSprite;
     private static Sprite _starSpriteEmpty;
     private static Sprite _fallbackStarSprite;
+    private static float _nextSpriteSearch;
 
     private Image _image;
     private Recipe _recipe;
@@ -65,8 +66,11 @@ public class RecipeMarkerStar : MonoBehaviour, IPointerClickHandler
     private static RecipeMarkerStar AttachInternal(GameObject targetGo, Recipe recipe, TaskItemBlueprint blueprint, float size)
     {
         // Reuse the vanilla star sprite from the upgrade panel if we can find it.
-        if (_starSprite == null)
+        // The search walks every sprite the game has loaded. Until the game has loaded its star it finds nothing,
+        // so without a pause it ran again for every single recipe button (hundreds per list rebuild).
+        if (_starSprite == null && Time.unscaledTime >= _nextSpriteSearch)
         {
+            _nextSpriteSearch = Time.unscaledTime + 10f;
             var sprite = FindStarSprite();
             if (sprite != null) _starSprite = sprite;
         }
@@ -106,7 +110,6 @@ public class RecipeMarkerStar : MonoBehaviour, IPointerClickHandler
         starGo.SetActive(true);
         rt.SetAsLastSibling();
 
-        All.Add(star);
         return star;
     }
 
