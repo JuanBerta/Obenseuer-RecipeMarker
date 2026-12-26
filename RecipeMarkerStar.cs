@@ -23,6 +23,8 @@ public class RecipeMarkerStar : MonoBehaviour, IPointerClickHandler
 {
     public static readonly List<RecipeMarkerStar> All = new List<RecipeMarkerStar>();
 
+    private const string StarName = "RecipeMarkerStar";
+
     private static Sprite _starSprite;
     private static Sprite _starSpriteEmpty;
     private static Sprite _fallbackStarSprite;
@@ -76,7 +78,10 @@ public class RecipeMarkerStar : MonoBehaviour, IPointerClickHandler
         }
 
         // Skip when the button already carries one (e.g. double attach after rebuilds).
-        var existing = targetGo.GetComponent<RecipeMarkerStar>();
+        // The star lives on a child object, so look for that child. Looking on the button itself never found it,
+        // and every reused button then got one more star on each list rebuild.
+        var child = targetGo.transform.Find(StarName);
+        var existing = child != null ? child.GetComponent<RecipeMarkerStar>() : null;
         if (existing != null)
         {
             existing._recipe = recipe;
@@ -85,7 +90,7 @@ public class RecipeMarkerStar : MonoBehaviour, IPointerClickHandler
             return existing;
         }
 
-        var starGo = new GameObject("RecipeMarkerStar", typeof(RectTransform));
+        var starGo = new GameObject(StarName, typeof(RectTransform));
         var star = starGo.AddComponent<RecipeMarkerStar>();
         starGo.transform.SetParent(targetGo.transform, false);
 
