@@ -1,8 +1,12 @@
 === FILE DESCRIPTIONS ===
-Obenseuer-RecipeMarker-BepInEx6-v0.3.6.rar : Recipe Marker 0.3.6 for BepInEx 6. Extract into the Obenseuer folder (replaces the old DLL).
+Obenseuer-RecipeMarker-BepInEx6-v0.3.8.zip : Recipe Marker 0.3.8 for BepInEx 6. Extract into the Obenseuer folder (replaces the old DLL).
 Obenseuer-RecipeMarker-BepInEx5-v0.3.0.rar : Recipe Marker 0.3.0 for BepInEx 5. Extract into the Obenseuer folder (replaces the old DLL).
 
 === CHANGELOG (Nexus "Changelogs" tab) ===
+0.3.8
+- Fixed: with Bank Inventory 1.14 or newer, every list refresh added another star to each recipe button, which made crafting stations stutter more and more.
+0.3.7
+- Much less stutter when the station recipe list is rebuilt.
 0.3.6
 - Fixed: the search box at crafting stations is hidden while an item tooltip is over it, so tooltips are no longer cut off by the box. It also does less work on each repaint.
 0.3.5
